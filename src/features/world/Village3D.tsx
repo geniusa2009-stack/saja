@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n';
 import { VILLAGE_ASSET_URL } from './villageAssets';
 import { nextVillageDpr } from './game/renderQuality';
 import { VillageDistricts } from './VillageDistricts';
+import { VillageExplorationGuide } from './VillageExplorationGuide';
 import { VILLAGE_3D_BOUNDS, VILLAGE_DISCOVERIES, nearbyVillageDiscovery, type DiscoveryId } from './game/villageDistricts';
 import './village-districts.css';
 
@@ -528,6 +529,8 @@ export function Village3D(props: Props) {
   const { l } = useI18n();
   const [nearbyDiscovery, setNearbyDiscovery] = useState<DiscoveryId | null>(null);
   const [openDiscovery, setOpenDiscovery] = useState<DiscoveryId | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideTriggerRef = useRef<HTMLButtonElement>(null);
   const [discovered, setDiscovered] = useState<DiscoveryId[]>(readVillageProgress);
   const closeDiscoveryRef = useRef<HTMLButtonElement>(null);
   const perfEnabled = useMemo(
@@ -548,6 +551,7 @@ export function Village3D(props: Props) {
     setOpenDiscovery(nearbyDiscovery);
   };
   const close = () => { setOpenDiscovery(null); props.stageRef.current?.focus({ preventScroll: true }); };
+  const closeGuide = () => { setGuideOpen(false); guideTriggerRef.current?.focus({ preventScroll: true }); };
 
   const coarse = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, []);
   return <div className="play-world__three">
@@ -577,7 +581,7 @@ export function Village3D(props: Props) {
         <Suspense fallback={<LoadingVillage />}>
           <VillageAsset />
           {props.scene.id === 'village' && <VillageDistricts />}
-          <Player {...props} talking={props.talking || openDiscovery !== null} onDiscoveryNearby={setNearbyDiscovery} />
+          <Player {...props} talking={props.talking || openDiscovery !== null || guideOpen} onDiscoveryNearby={setNearbyDiscovery} />
         </Suspense>
       </Physics>
     </Canvas>
@@ -586,10 +590,16 @@ export function Village3D(props: Props) {
         ? `FPS ≈ ${performance.fps} · DPR ${performance.dpr} · Calls ${performance.calls} · Triangles ${performance.triangles}`
         : l({ ar: 'جارٍ قياس الأداء على جهازك…', en: 'Measuring this device…' })}
     </output>}
+    <button ref={guideTriggerRef} type="button" className="play-world__guide-trigger"
+      aria-expanded={guideOpen} aria-controls="village-exploration-guide"
+      onClick={() => { setOpenDiscovery(null); setGuideOpen((value) => !value); }}>
+      {l({ en: "Explore places", ar: "دليل الأماكن" })}
+    </button>
+    {guideOpen && <div id="village-exploration-guide"><VillageExplorationGuide discovered={discovered} onClose={closeGuide} /></div>}
     <div className="play-world__village-progress" data-testid="village-discovery-progress" aria-live="polite">
       {l({ en: `Places discovered: ${discovered.length} / ${VILLAGE_DISCOVERIES.length}`, ar: `أماكن اكتشفتها: ${discovered.length} / ${VILLAGE_DISCOVERIES.length}` })}
     </div>
-    {nearbyPoint && !props.talking && !selected && <button className="play-world__discover-prompt" type="button" onClick={inspect}>
+    {nearbyPoint && !props.talking && !selected && !guideOpen && <button className="play-world__discover-prompt" type="button" onClick={inspect}>
       {l({ en: `Discover · ${nearbyPoint.title.en}`, ar: `اكتشف · ${nearbyPoint.title.ar}` })}
     </button>}
     {selected && !props.talking && <section className="play-world__discovery-card" role="dialog" aria-modal="false" aria-label={l(selected.title)}>
