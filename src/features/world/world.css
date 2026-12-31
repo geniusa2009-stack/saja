@@ -1069,3 +1069,52 @@
     bottom: calc(var(--bottom-nav-h) + 18px + env(safe-area-inset-bottom));
   }
 }
+
+
+/* Short landscape viewports have no vertical room for the permanent journey card.
+   The learner can open it explicitly; the default view leaves the world markers
+   unobstructed. All journey actions remain in the expanded scrollable panel. */
+.hud-landscape-toggle { display: none; }
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 950px) {
+  .hud { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); }
+  .hud-top { align-items: flex-start; gap: 8px; }
+  .hud-greet {
+    display: flex; align-items: center; flex-wrap: wrap;
+    max-width: min(54vw, 410px); gap: 4px 10px;
+    padding: 6px 10px; border-radius: 12px;
+  }
+  .hud-greet__hello { font-size: .73rem; }
+  .hud-greet__name { font-size: .88rem; }
+  .hud-pill { margin-top: 0; font-size: .7rem; padding: 3px 7px; }
+  .hud-actions { gap: 4px; }
+  .hud-lanterns { min-height: 36px; padding-inline: 8px; font-size: .75rem; }
+  .hud-bottom {
+    inset-inline: max(8px, env(safe-area-inset-left)) auto;
+    bottom: calc(var(--bottom-nav-h, 0px) + 8px + env(safe-area-inset-bottom));
+    width: min(420px, calc(100% - 20px));
+    max-height: calc(100% - var(--bottom-nav-h, 0px) - 78px);
+    overflow: visible;
+    gap: 6px;
+  }
+  .hud-landscape-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: fit-content; min-width: 150px; min-height: 44px;
+    padding: 8px 14px; border-radius: 12px;
+    border: 1px solid var(--hairline-strong);
+    background: rgb(11 21 48 / .94); color: var(--gold-100);
+    font: 700 .82rem/1.25 var(--font-sans, sans-serif);
+    cursor: pointer;
+  }
+  .hud-landscape-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .hud-bottom[data-landscape-expanded='false'] .hud-card,
+  .hud-bottom[data-landscape-expanded='false'] .hud-chips { display: none; }
+  .hud-bottom[data-landscape-expanded='true'] {
+    overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 14px; padding: 4px;
+    background: rgb(7 13 31 / .65);
+  }
+  .hud-bottom[data-landscape-expanded='true'] .hud-card { width: 100%; padding: 10px 12px; gap: 8px; border-radius: 12px; }
+  .hud-bottom[data-landscape-expanded='true'] .hud-card__title { font-size: 1.1rem; }
+  .hud-bottom[data-landscape-expanded='true'] .hud-siraj { font-size: .8rem; }
+  .hud-bottom[data-landscape-expanded='true'] .hud-chips { max-width: 100%; }
+}

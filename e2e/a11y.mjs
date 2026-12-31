@@ -13,11 +13,11 @@ const browser = await launch();
 const found = new Map(); // rule → { impact, help, where: Set }
 const all = [];
 
-for (const locale of ['en', 'ar']) {
-  for (const [w, h, mobile] of [
+// Four independent browser contexts, scanned side by side.
+await Promise.all(['en', 'ar'].flatMap((locale) => [
     [375, 812, true],
     [1280, 800, false],
-  ]) {
+  ].map(async ([w, h, mobile]) => {
     const state = JSON.parse(readFileSync(`${SHOTS}/state.json`, 'utf8'));
     for (const o of state.origins) for (const item of o.localStorage) if (item.name === 'saja:settings:v1') item.value = JSON.stringify({ ...JSON.parse(item.value), state: { ...JSON.parse(item.value).state, locale, introSeenAt: Date.now() } });
     const ctx = await browser.newContext({ storageState: state, viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, locale: locale === 'ar' ? 'ar' : 'en-GB', bypassCSP: true }); // the audit script is injected; production CSP rightly forbids that
@@ -40,11 +40,11 @@ for (const locale of ['en', 'ar']) {
       }
     }
     await ctx.close();
-  }
-}
+  })));
 for (const [id, e] of found) {
   console.log(`${e.impact.padEnd(9)} ${id}: ${e.help} (${e.where.size} screens)`);
   for (const n of [...e.nodes].slice(0, 4)) console.log(`            ${n}`);
+  console.log(`            on: ${[...e.where].slice(0, 6).join(', ')}`);
 }
 await check(`axe WCAG 2.1 A/AA: no serious or critical violations on ${PAGES.length} screens × EN/AR × 375/1280`, async () => {
   const bad = [...found].filter(([, e]) => e.impact === 'serious' || e.impact === 'critical');

@@ -87,11 +87,19 @@ export function PlayableWorld({ sceneId, look, playerName, rtl, reducedMotion, o
       setViewport({ x: width, y: height });
     });
     observer.observe(stage);
+    // The header's height depends on language, wrapping and screen width. Overlays stack below its
+    // real bottom edge (--play-header-bottom) instead of guessing it with fixed offsets.
+    const header = stage.querySelector<HTMLElement>('.play-world__header');
+    const headerObserver = new ResizeObserver(() => {
+      if (header) stage.style.setProperty('--play-header-bottom', `${header.offsetTop + header.offsetHeight}px`);
+    });
+    if (header) headerObserver.observe(header);
     const reset = () => keysRef.current.clear();
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', reset);
     return () => {
       observer.disconnect();
+      headerObserver.disconnect();
       window.removeEventListener('blur', reset);
       document.removeEventListener('visibilitychange', reset);
     };
@@ -316,7 +324,7 @@ export function PlayableWorld({ sceneId, look, playerName, rtl, reducedMotion, o
             <Button size="sm" variant="ghost" onClick={() => setTalking(false)}>{isRTL ? 'إغلاق' : 'Close'}</Button>
           </div>
         </div>}
-        <div className="play-world__joystick" aria-label={isRTL ? 'عصا تحكم افتراضية' : 'Virtual movement joystick'} tabIndex={-1}
+        <div className="play-world__joystick" role="group" aria-label={isRTL ? 'عصا تحكم افتراضية' : 'Virtual movement joystick'} tabIndex={-1}
           onPointerDown={joystickDown} onPointerMove={updateJoystick} onPointerUp={releaseJoystick} onPointerCancel={releaseJoystick} onLostPointerCapture={releaseJoystick}>
           <span /><i aria-hidden="true">●</i>
         </div>

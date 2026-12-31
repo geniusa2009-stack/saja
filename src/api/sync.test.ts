@@ -78,4 +78,39 @@ describe('connection bootstrap', () => {
     expect(s.parental.quickRepliesOnly).toBe(true);
     expect(s.memory.schedule).toBe(false);
   });
+
+  const quiet = {
+    '/system/status': { ok: true, modes: { ai: 'demo' }, content: { reviewed: false } },
+    '/progress': { completed: [], results: [], achievements: [], world: { location: 'village', visited: ['village'] }, unlocked: ['village'] },
+    '/day': { prayer: { log: {} }, plan: { done: [] }, goals: [] },
+    '/notifications': { items: [], unread: 0 },
+  };
+  const device = (createdAt: number) => ({ name: 'Maryam', look: DEFAULT_LOOK, purpose: 'learn-more' as const, ageBand: 'adult' as const, level: 'beginner' as const, goals: ['prayer' as const], interests: ['prayer' as const], modality: 'hands-on' as const, createdAt });
+  const SERVER_STAMP = Date.parse('2026-09-01T00:00:00Z');
+  const choice = { showStories: true, showWorld: false, showAdvanced: false };
+
+  it('keeps display choices when the server assigns the new traveller its own timestamp', async () => {
+    const { bootstrap, useProfile } = await fresh();
+    const { useExperience } = await import('@/features/experience/experienceStore');
+    const adult = me({ ageBand: 'adult' });
+    useProfile.setState({ profile: device(1000) });
+    useExperience.setState({ byTraveller: { '1000': choice } });
+    // The session exists but this traveller has not been sent yet → it is pushed now.
+    server({ ...quiet, '/auth/me': { ...adult, profile: null }, '/profile/age': adult, '/profile': adult });
+    await bootstrap();
+    expect(useProfile.getState().profile?.createdAt).toBe(SERVER_STAMP);
+    expect(useExperience.getState().byTraveller).toEqual({ [String(SERVER_STAMP)]: choice });
+  });
+
+  it('never carries one traveller’s choices over to a different account on the same device', async () => {
+    const { bootstrap, useProfile } = await fresh();
+    const { useExperience, displayFor } = await import('@/features/experience/experienceStore');
+    useProfile.setState({ profile: device(1000) });
+    useExperience.setState({ byTraveller: { '1000': choice } });
+    server({ ...quiet, '/auth/me': me({ ageBand: 'adult' }) }); // the account already has its own traveller
+    await bootstrap();
+    const profile = useProfile.getState().profile!;
+    expect(profile.createdAt).toBe(SERVER_STAMP);
+    expect(displayFor(profile, useExperience.getState().byTraveller).showStories).toBe(false);
+  });
 });

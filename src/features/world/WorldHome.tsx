@@ -102,6 +102,8 @@ export default function WorldHome() {
   const [facing, setFacing] = useState<'left' | 'right'>(isRTL ? 'left' : 'right');
   const [sheetFor, setSheetFor] = useState<LocationId | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
+  // On short landscape displays, keep markers clear until the learner opens the journey panel.
+  const [landscapePanelOpen, setLandscapePanelOpen] = useState(false);
   const [talking, setTalking] = useState<{ id: string; line: number } | null>(null);
   const [waking, setWaking] = useState<LocationId | null>(routeState.wake ?? null);
   const [gameScene, setGameScene] = useState<'village' | 'mosque' | null>(null);
@@ -358,7 +360,18 @@ export default function WorldHome() {
           </div>
         </div>
 
-        <div className="hud-bottom">
+        <div className="hud-bottom" data-landscape-expanded={landscapePanelOpen}>
+          <button
+            className="hud-landscape-toggle"
+            type="button"
+            aria-expanded={landscapePanelOpen}
+            aria-controls="world-journey-panel"
+            onClick={() => setLandscapePanelOpen((open) => !open)}
+          >
+            {landscapePanelOpen
+              ? l({ en: 'Hide journey panel', ar: 'إخفاء لوحة الرحلة' })
+              : l({ en: 'Open journey panel', ar: 'افتح لوحة الرحلة' })}
+          </button>
           <div className="hud-chips">
             {focusMode && (
               <Chip icon="focus" className="hud-focus">
@@ -377,7 +390,7 @@ export default function WorldHome() {
                 </Chip>
               ) : null)}
           </div>
-          <motion.section className="hud-card" initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 0.61, 0.21, 1] }} aria-label={l(here.name)}>
+          <motion.section id="world-journey-panel" className="hud-card" initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 0.61, 0.21, 1] }} aria-label={l(here.name)}>
             <div className="hud-card__chapter">
               <span className="t-caption gold">{t('world.chapter', { n: chapter.n })}</span>
               <span className="hud-card__title">{l(here.name)}</span>

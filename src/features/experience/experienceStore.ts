@@ -16,6 +16,8 @@ export function defaultDisplay(profile: Pick<Profile, 'ageBand' | 'purpose' | 'l
 interface State {
   byTraveller: Record<string, ExperienceDisplay>;
   setDisplay: (traveller: number, defaults: ExperienceDisplay, change: Partial<ExperienceDisplay>) => void;
+  /** The same traveller now has the server's identity: carry their choices to the new key. */
+  rekey: (from: number, to: number) => void;
   reset: () => void;
 }
 
@@ -26,6 +28,12 @@ export const useExperience = create<State>()(
     setDisplay: (traveller, defaults, change) => set((s) => ({
       byTraveller: { ...s.byTraveller, [String(traveller)]: { ...defaults, ...s.byTraveller[String(traveller)], ...change } },
     })),
+    rekey: (from, to) => set((s) => {
+      const mine = s.byTraveller[String(from)];
+      if (!mine || from === to) return s;
+      const { [String(from)]: _moved, ...others } = s.byTraveller;
+      return { byTraveller: { ...others, [String(to)]: mine } };
+    }),
     reset: () => set({ byTraveller: {} }),
   }), { name: KEY('experience'), storage }),
 );
