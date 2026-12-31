@@ -25,6 +25,7 @@
     "e2e:game": "npm run build && sh e2e/serve.sh && node e2e/game.mjs",
     "e2e:experience": "npm run build && sh e2e/serve.sh && node e2e/experience.mjs",
     "e2e:guide": "npm run build && sh e2e/serve.sh && node e2e/exploration-guide.mjs",
+    "e2e:landscape": "npm run build && sh e2e/serve.sh && node e2e/landscape-world.mjs",
     "e2e:audiences": "npm run build && sh e2e/serve.sh && node e2e/audiences.mjs",
     "e2e:day-companion": "npm run build && sh e2e/serve.sh && node e2e/day-companion.mjs"
   },
