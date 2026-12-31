@@ -68,6 +68,7 @@ jobs:
           export CHROME_PATH
           sh e2e/serve.sh && node e2e/experience.mjs
           sh e2e/serve.sh && node e2e/exploration-guide.mjs
+          sh e2e/serve.sh && node e2e/landscape-world.mjs
 
       - name: Check working tree and scripts
         run: |
@@ -77,5 +78,6 @@ jobs:
           node --check e2e/staff.mjs
           node --check e2e/experience.mjs
           node --check e2e/exploration-guide.mjs
+          node --check e2e/landscape-world.mjs
           sh -n e2e/staff.sh
           git diff --check
