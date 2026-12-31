@@ -13,6 +13,7 @@ import type { LocationId, MissionResult, Modality, Profile } from '@/domain/type
 import { MISSION_BY_ID } from '@/content/missions';
 import { useConnection, isOnline } from '@/store/connection';
 import { useProfile } from '@/store/profile';
+import { useExperience } from '@/features/experience/experienceStore';
 import { useProgress, type Achievement } from '@/store/progress';
 import { useLearner } from '@/store/learner';
 import { useHadith } from '@/store/hadith';
@@ -269,7 +270,7 @@ async function pushProfile(p: Profile): Promise<Me | null> {
     // A child can't self-promote: the server keeps the younger band and applyMe corrects the device.
     if (!(e instanceof ApiError) || e.code !== 'forbidden') throw e;
   }
-  return api.put<Me>('/profile', {
+  const me = await api.put<Me>('/profile', {
     displayName: p.name.slice(0, 24),
     locale: useSettings.getState().locale,
     purpose: p.purpose,
@@ -280,6 +281,23 @@ async function pushProfile(p: Profile): Promise<Me | null> {
     character: p.look,
     completed: true,
   });
+  adoptServerIdentity(p, me);
+  return me;
+}
+
+/**
+ * Onboarding stamps the traveller with the device's clock; the server then assigns its own
+ * created_at, which is what every later load uses. Take it over as soon as the server has
+ * accepted this very traveller, with the choices saved under the old stamp — otherwise they
+ * are orphaned on the next reload. Only here: elsewhere a different created_at means a
+ * different traveller, whose choices must not be mixed.
+ */
+function adoptServerIdentity(sent: Profile, me: Me | null) {
+  const createdAt = Date.parse(me?.profile?.created_at ?? '');
+  const local = useProfile.getState().profile;
+  if (Number.isNaN(createdAt) || !local || local.createdAt !== sent.createdAt || createdAt === sent.createdAt) return;
+  useExperience.getState().rekey(sent.createdAt, createdAt);
+  fromServer(() => useProfile.setState({ profile: { ...local, createdAt } }));
 }
 
 /** Onboarding finished (or the traveller changed): make sure the server knows. */
