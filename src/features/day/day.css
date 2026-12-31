@@ -183,8 +183,9 @@
 .tl-item[data-kind='commitment'] {
   opacity: 0.7;
 }
-/* Past items step back, but their text stays readable (WCAG AA): dim the marker, mute the words. */
-.tl-item[data-past] > :not(.tl-body):not(.tl-time) {
+/* Past items step back, but stay readable and usable (WCAG AA): dim only the marker, mute the
+   words. "Begin" and the checkbox still work on a past item, so they are never dimmed. */
+.tl-item[data-past] > .tl-dot {
   opacity: 0.45;
 }
 .tl-item[data-past] .tl-time,

@@ -39,7 +39,8 @@ No stashes or tags exist. The only unpushed commit is a snapshot of three regene
 1. **Dependency patches.** The PR #9 gate failed on production advisories (one critical, two high), which skipped every browser test after it.
 2. **Lost home preferences.** Choices made right after onboarding disappeared on the next reload.
 3. **Overlapping village overlays on phones**, plus an unlabelled joystick for screen readers.
-4. **Coverage.** A browser test for the V3 journal; it and the Experience Hub test now run in the gate.
+4. **My Day contrast.** "Begin" and the checkbox on past plan items were dimmed to 45% while still active; only the marker is dimmed now.
+5. **Coverage.** A browser test for the V3 journal; it and the Experience Hub test now run in the gate.
 
 ## Known open items
 
