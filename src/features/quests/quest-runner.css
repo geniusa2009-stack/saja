@@ -14,7 +14,7 @@
 /* Compact HUD: quest name, clue count, journal */
 .quest-hud {
   position: absolute;
-  inset-block-start: 112px;
+  inset-block-start: calc(var(--play-header-bottom, 98px) + 8px);
   inset-inline-start: 24px;
   display: flex;
   align-items: center;
@@ -67,7 +67,7 @@
 .quest-runner__journal-fab {
   position: absolute;
   z-index: 45;
-  inset-block-start: 112px;
+  inset-block-start: calc(var(--play-header-bottom, 98px) + 8px);
   inset-inline-start: 24px;
   pointer-events: auto;
 }
@@ -176,7 +176,8 @@
 @media (max-width: 600px) {
   .quest-hud,
   .quest-runner__journal-fab {
-    inset-block-start: 96px;
+    /* Its own row, under the progress pill and the journal button. */
+    inset-block-start: calc(var(--play-header-bottom, 98px) + 108px);
     inset-inline-start: 12px;
   }
 }
