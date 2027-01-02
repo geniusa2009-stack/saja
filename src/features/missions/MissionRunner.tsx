@@ -34,6 +34,11 @@ import { MissionPayloadProvider } from './payload';
 import { RestScreen } from '@/features/account/RestScreen';
 import { useTimeLimited } from '@/store/connection';
 import type { MechanicProps } from './types';
+import type { Ranked } from '@/domain/nafs/engine';
+import { missionCandidate } from '@/domain/nafs/missions';
+import { supportFor, tell } from '@/features/nafs/suggest';
+import { MissionFeedback } from '@/features/nafs/MissionFeedback';
+import { useNafs } from '@/store/nafs';
 import './mission.css';
 
 const VisualExplainer = lazy(() => import('./mechanics/VisualExplainer'));
@@ -82,7 +87,14 @@ function Run({ missionId }: { missionId: string }) {
   const moveTo = useProgress((s) => s.moveTo);
   const openTutor = useTutor((s) => s.openTutor);
 
-  const startModality: Modality = mission.mechanic === 'kindness-choice' || mission.mechanic === 'reflection' ? mission.modality : model.preferred === 'guided' ? 'guided' : 'hands-on';
+  // Fixed for this attempt: answers given during a mission shape the next one, not the one in play.
+  const [support] = useState(() => supportFor(useNafs.getState().events, useNafs.getState().prefs, profile.level));
+  const journey = useJourney();
+  const [rank] = useState(() => journey.recs.find((r) => r.mission.id === missionId)?.rank);
+  const startModality: Modality =
+    mission.mechanic === 'kindness-choice' || mission.mechanic === 'reflection' ? mission.modality
+      : support.demonstrate && ADAPTABLE.has(mission.mechanic) ? 'visual' // a demonstration first, then the real thing with guidance
+        : model.preferred === 'guided' || support.help === 'more' ? 'guided' : 'hands-on';
   const [phase, setPhase] = useState<Phase>('intro');
   const [modality, setModality] = useState<Modality>(startModality);
   const [helper, setHelper] = useState<Modality | null>(null); // the explainer that was used after a struggle
@@ -138,7 +150,8 @@ function Run({ missionId }: { missionId: string }) {
 
   // Hesitation: far slower than this learner's own pace → a gentle offer, once.
   useEffect(() => {
-    if (phase !== 'play' || !ADAPTABLE.has(mission.mechanic) || modality !== 'hands-on') return;
+    // Someone who rates missions as easy is left to think; the hint button is always there.
+    if (phase !== 'play' || !ADAPTABLE.has(mission.mechanic) || modality !== 'hands-on' || support.help === 'less') return;
     const id = window.setInterval(() => {
       // Never while someone is still reading the instructions — only once they've started.
       if (offer || offered.has('hesitation') || stepsTaken.current === 0) return;
@@ -148,7 +161,7 @@ function Run({ missionId }: { missionId: string }) {
       }
     }, 2000);
     return () => window.clearInterval(id);
-  }, [phase, mission, modality, model, offer, offered]);
+  }, [phase, mission, modality, model, offer, offered, support.help]);
 
   const acceptOffer = () => {
     if (!offer) return;
@@ -208,11 +221,12 @@ function Run({ missionId }: { missionId: string }) {
       unlockPlace(w);
       pushCelebration({ kind: 'unlock', locationId: w });
     }
+    tell('completed', missionCandidate(mission), rank);
     setWoke(wokeNow);
     setPhase('done');
     // The server re-checks the unlock rules and records the result; its answer reconciles progress.
     void sync.current?.complete({ modality, helperModality: helper, durationMs: result.durationMs, retries: retryKey.current });
-  }, [modality, mission, helper, run, results, signal, complete, struggledOverall, unlockPlace, pushCelebration, t, setRun]);
+  }, [modality, mission, helper, run, results, signal, complete, struggledOverall, unlockPlace, pushCelebration, t, setRun, rank]);
 
   const mechanicProps: MechanicProps = { mission, guided: modality === 'guided', onStep, setHint, setProgress, onComplete };
   // Online: the server's mission version (pinned for this session). Offline: the bundled demo mission.
@@ -295,7 +309,7 @@ function Run({ missionId }: { missionId: string }) {
           )}
 
           {phase === 'done' && (
-            <Completion key="done" missionId={mission.id} struggled={struggledOverall || run.mistakes >= 3} helper={helper} woke={woke} onAsk={() => openTutor(mission.knowledge[0])} />
+            <Completion key="done" missionId={mission.id} struggled={struggledOverall || run.mistakes >= 3} helper={helper} rank={rank} woke={woke} onAsk={() => openTutor(mission.knowledge[0])} />
           )}
         </AnimatePresence>
       </main>
@@ -370,7 +384,7 @@ function ProgressRoad({ value }: { value: number }) {
   );
 }
 
-function Completion({ missionId, struggled, helper, woke, onAsk }: { missionId: string; struggled: boolean; helper: Modality | null; woke: LocationId[]; onAsk: () => void }) {
+function Completion({ missionId, struggled, helper, rank, woke, onAsk }: { missionId: string; struggled: boolean; helper: Modality | null; rank?: Ranked; woke: LocationId[]; onAsk: () => void }) {
   const mission = MISSION_BY_ID[missionId];
   const { t, l } = useI18n();
   const navigate = useNavigate();
@@ -422,6 +436,8 @@ function Completion({ missionId, struggled, helper, woke, onAsk }: { missionId: 
           </div>
         )}
       </div>
+
+      <MissionFeedback mission={mission} rank={rank} />
 
       <div className="row wrap done-actions">
         <Button variant={woke.length ? 'celebrate' : 'primary'} size="lg" icon="home" onClick={back}>

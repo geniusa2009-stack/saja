@@ -16,6 +16,8 @@ export interface MemoryPrefs {
   topics: boolean;
   schedule: boolean;
   conversations: boolean;
+  /** Learn from my choices about suggestions. Always opt-in. */
+  suggestions: boolean;
 }
 
 export interface Access {
@@ -34,9 +36,9 @@ export interface Access {
 }
 
 export const DEFAULT_MEMORY: Record<AgeBand, MemoryPrefs> = {
-  child: { style: true, topics: true, schedule: false, conversations: false },
-  teen: { style: true, topics: true, schedule: false, conversations: false },
-  adult: { style: true, topics: true, schedule: false, conversations: false },
+  child: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
+  teen: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
+  adult: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
 };
 
 export async function loadAccess(q: Queryable, userId: string): Promise<Access | null> {
@@ -46,7 +48,7 @@ export async function loadAccess(q: Queryable, userId: string): Promise<Access |
   const age = await one<{ declared_band: AgeBand; approved_band: AgeBand | null; guardian_consent: Consent }>(q, 'select declared_band, approved_band, guardian_consent from age_status where user_id = $1', [userId]);
   const ps = await one<{ approve_circles: boolean; quick_replies_only: boolean; daily_minutes: number }>(q, 'select approve_circles, quick_replies_only, daily_minutes from parental_settings where child_user_id = $1', [userId]);
   const approved = (await q.query<{ circle_id: string }>('select circle_id from circle_approvals where child_user_id = $1', [userId])).map((r) => r.circle_id);
-  const mem = await one<MemoryPrefs>(q, 'select style, topics, schedule, conversations from memory_preferences where user_id = $1', [userId]);
+  const mem = await one<MemoryPrefs>(q, 'select style, topics, schedule, conversations, suggestions from memory_preferences where user_id = $1', [userId]);
 
   const ageBand: AgeBand = age?.approved_band ?? age?.declared_band ?? 'adult';
   const parental: ParentalSettings = {
@@ -74,6 +76,7 @@ export async function loadAccess(q: Queryable, userId: string): Promise<Access |
       topics: memory.topics && allowedMem.has('topics'),
       schedule: memory.schedule && allowedMem.has('schedule'),
       conversations: memory.conversations && allowedMem.has('conversations'),
+      suggestions: memory.suggestions && allowedMem.has('suggestions'),
     },
   };
 }

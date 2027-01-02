@@ -26,7 +26,7 @@ export const useLearner = create<LearnerState>()(
         const fresh = createLearnerModel(get().model.preferred);
         set({ model: { ...get().model, modalities: fresh.modalities, pace: fresh.pace } });
       },
-      forgetTopics: () => set({ model: { ...get().model, topics: {}, concepts: {} } }),
+      forgetTopics: () => set({ model: { ...get().model, topics: {}, concepts: {}, traces: {} } }),
       reset: (preferred) => set({ model: createLearnerModel(preferred) }),
     }),
     {
@@ -44,6 +44,7 @@ export const useLearner = create<LearnerState>()(
             pace: mem.style ? s.model.pace : fresh.pace,
             topics: mem.topics ? s.model.topics : {},
             concepts: mem.topics ? s.model.concepts : {},
+            traces: mem.topics ? s.model.traces : {},
           },
         } as unknown as LearnerState;
       },

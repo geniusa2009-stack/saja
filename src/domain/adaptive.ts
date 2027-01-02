@@ -9,6 +9,7 @@
  * worked for this person before.
  */
 import type { AgeBand, Mission, MissionResult, Modality, TopicId } from './types';
+import { practise, type Trace } from './nafs/tracing.ts';
 
 export interface TopicState {
   mastery: number; // 0..1
@@ -38,6 +39,8 @@ export interface LearnerModel {
   pace: { avgStepMs: number; samples: number };
   preferred: Modality;
   difficulty: DifficultyPreference;
+  /** What is probably still known of each practised concept (NAFS knowledge tracing). Same memory category as `topics`. */
+  traces?: Record<string, Trace>;
 }
 
 export const MODALITIES: Modality[] = ['hands-on', 'visual', 'story', 'guided'];
@@ -97,6 +100,7 @@ export function applySignal(model: LearnerModel, signal: LearningSignal): Learne
           ...model.concepts,
           [signal.concept]: { ...c, mistakes: c.mistakes + (signal.correct ? 0 : 1) },
         },
+        traces: { ...model.traces, [signal.concept]: practise(model.traces?.[signal.concept], signal.correct, now) },
       };
     }
     case 'hint':

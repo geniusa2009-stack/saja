@@ -11,7 +11,7 @@ const me = (over: Partial<Me['user']> = {}): Me => ({
     age: { declared: 'child', approved: null, consent: 'pending' },
     communityAllowed: false,
     parental: { approveCircles: true, quickRepliesOnly: true, dailyMinutes: 30, approvedCircles: [] },
-    memory: { style: true, topics: true, schedule: false, conversations: false },
+    memory: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
     ...over,
   },
   profile: { display_name: 'Maryam', locale: 'en', purpose: 'child', level: 'beginner', modality: 'hands-on', goals: ['prayer'], interests: ['prayer'], character: DEFAULT_LOOK, onboarding_completed_at: '2026-09-01T00:00:00Z', created_at: '2026-09-01T00:00:00Z' },

@@ -10,6 +10,7 @@ import type { GameScene } from './game/types';
 import { useI18n } from '@/i18n';
 import { VILLAGE_ASSET_URL } from './villageAssets';
 import { nextVillageDpr } from './game/renderQuality';
+import { lightDevice } from '@/features/nafs/suggest';
 import { VillageDistricts } from './VillageDistricts';
 import { VillageExplorationGuide } from './VillageExplorationGuide';
 import { VILLAGE_3D_BOUNDS, VILLAGE_DISCOVERIES, nearbyVillageDiscovery, type DiscoveryId } from './game/villageDistricts';
@@ -553,7 +554,8 @@ export function Village3D(props: Props) {
   const close = () => { setOpenDiscovery(null); props.stageRef.current?.focus({ preventScroll: true }); };
   const closeGuide = () => { setGuideOpen(false); guideTriggerRef.current?.focus({ preventScroll: true }); };
 
-  const coarse = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, []);
+  // Phones, small devices and data savers get the light picture: no shadows, lower resolution, same world.
+  const coarse = useMemo(() => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || lightDevice()), []);
   return <div className="play-world__three">
     <Canvas
       shadows={!coarse}

@@ -1,0 +1,177 @@
+{
+  "protocol": 1,
+  "split": "sealed",
+  "seal": "33e9b174b0b17049309828b64e2c6392ca99e79c76b810120a0c9ec5a55ede38",
+  "settings": "7ebb9a57b4bae85c",
+  "simulated": true,
+  "people": 200,
+  "runs": 1000,
+  "learners": 300,
+  "relevance": {
+    "static": 0.533,
+    "existing": 0.633,
+    "none": 0.633,
+    "learned": [
+      0.63,
+      0.669,
+      0.694,
+      0.718,
+      0.737
+    ]
+  },
+  "overExisting": {
+    "mean": 0.104,
+    "lower": 0.086
+  },
+  "overNone": {
+    "mean": 0.104,
+    "lower": 0.086
+  },
+  "growth": {
+    "mean": 0.068,
+    "lower": 0.052
+  },
+  "byKind": {
+    "misfit": {
+      "people": 85,
+      "existing": 0.556,
+      "learned": 0.71,
+      "mean": 0.154,
+      "lower": 0.126
+    },
+    "aligned": {
+      "people": 42,
+      "existing": 0.934,
+      "learned": 0.901,
+      "mean": -0.033,
+      "lower": -0.04
+    },
+    "drift": {
+      "people": 23,
+      "existing": 0.541,
+      "learned": 0.691,
+      "mean": 0.15,
+      "lower": 0.085
+    },
+    "sparse": {
+      "people": 35,
+      "existing": 0.585,
+      "learned": 0.725,
+      "mean": 0.14,
+      "lower": 0.106
+    },
+    "random": {
+      "people": 15,
+      "existing": 0.477,
+      "learned": 0.522,
+      "mean": 0.045,
+      "lower": -0.003
+    }
+  },
+  "regressions": 0.105,
+  "calibrationError": 0.055,
+  "correction": {
+    "before": 0.688,
+    "worstAfter": 0,
+    "eligibleRuns": 985
+  },
+  "perSeed": [
+    {
+      "noise": 1,
+      "overExisting": {
+        "mean": 0.102,
+        "lower": 0.083
+      },
+      "overNone": {
+        "mean": 0.102,
+        "lower": 0.083
+      }
+    },
+    {
+      "noise": 2,
+      "overExisting": {
+        "mean": 0.103,
+        "lower": 0.083
+      },
+      "overNone": {
+        "mean": 0.103,
+        "lower": 0.083
+      }
+    },
+    {
+      "noise": 3,
+      "overExisting": {
+        "mean": 0.105,
+        "lower": 0.085
+      },
+      "overNone": {
+        "mean": 0.105,
+        "lower": 0.085
+      }
+    },
+    {
+      "noise": 4,
+      "overExisting": {
+        "mean": 0.102,
+        "lower": 0.082
+      },
+      "overNone": {
+        "mean": 0.102,
+        "lower": 0.082
+      }
+    },
+    {
+      "noise": 5,
+      "overExisting": {
+        "mean": 0.106,
+        "lower": 0.085
+      },
+      "overNone": {
+        "mean": 0.106,
+        "lower": 0.085
+      }
+    }
+  ],
+  "tracing": {
+    "loss": {
+      "nafs": 0.402,
+      "existing": 0.417,
+      "constant": 0.46
+    },
+    "upperVsExisting": -0.012,
+    "upperVsConstant": -0.053,
+    "weakestFound": {
+      "nafs": 0.623,
+      "existing": 0.513,
+      "chance": 0.174,
+      "lower": 0.06
+    }
+  },
+  "cost": {
+    "rank": {
+      "p50": 0.265,
+      "p95": 0.365
+    },
+    "learnAndRank": {
+      "p50": 0.891,
+      "p95": 1.778
+    },
+    "bytes": 24588,
+    "externalForPersonalisation": 0
+  },
+  "criteria": {
+    "E1": true,
+    "E2": true,
+    "E3": true,
+    "E4": false,
+    "E5": false,
+    "E6": true,
+    "E7": true,
+    "E8": true,
+    "E9": true,
+    "E10": true,
+    "E11": true,
+    "C1": true
+  },
+  "selfLearning": true
+}

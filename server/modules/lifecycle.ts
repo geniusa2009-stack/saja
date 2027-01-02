@@ -10,6 +10,7 @@
 import type { Services } from '../context.ts';
 import type { Queryable } from '../db/index.ts';
 import { log } from '../lib/log.ts';
+import { NAFS_RETENTION_SQL } from './nafs.ts';
 
 export async function queueFileDeletion(q: Queryable, keys: string[], reason: string) {
   for (const k of keys) await q.query('insert into pending_file_deletions (storage_key, reason) values ($1,$2) on conflict (storage_key) do nothing', [k, reason]);
@@ -81,6 +82,8 @@ export async function runRetention(s: Services) {
     analytics: await n(`delete from analytics_events where created_at < now() - interval '${R.analyticsDays} days'`),
     notifications: await n(`delete from notifications where status in ('read','cancelled','failed') and created_at < now() - interval '${R.readNotificationsDays} days'`),
     usage: await n(`delete from daily_usage where usage_date < current_date - ${R.dailyUsageDays}`),
+    // Expired suggestion history, and any left over after consent was withdrawn or an age group changed.
+    suggestions: await n(NAFS_RETENTION_SQL),
     // Guests who never came back and never made an account: their journey is deleted, files included.
     guests: 0,
   };

@@ -43,7 +43,7 @@ export interface SafetyPolicy {
   /** Public profile fields. Location is never public for anyone. */
   publicFields: ('name' | 'avatar' | 'circles' | 'progress')[];
   /** Memory categories that may be enabled. */
-  memoryAllowed: ('style' | 'topics' | 'schedule' | 'conversations')[];
+  memoryAllowed: ('style' | 'topics' | 'schedule' | 'conversations' | 'suggestions')[];
 }
 
 export function getSafetyPolicy(ageBand: AgeBand, parental: ParentalSettings = DEFAULT_PARENTAL): SafetyPolicy {
@@ -58,6 +58,7 @@ export function getSafetyPolicy(ageBand: AgeBand, parental: ParentalSettings = D
       ageMatchedCirclesOnly: true,
       requiresGuardianApproval: parental.approveCircles,
       publicFields: ['avatar'],
+      // Nothing a child tells their suggestions is ever written down, on the device or the server.
       memoryAllowed: ['style', 'topics'],
     };
   }
@@ -72,7 +73,7 @@ export function getSafetyPolicy(ageBand: AgeBand, parental: ParentalSettings = D
       ageMatchedCirclesOnly: true,
       requiresGuardianApproval: false,
       publicFields: ['name', 'avatar'],
-      memoryAllowed: ['style', 'topics', 'schedule'],
+      memoryAllowed: ['style', 'topics', 'schedule', 'suggestions'],
     };
   }
   return {
@@ -84,7 +85,7 @@ export function getSafetyPolicy(ageBand: AgeBand, parental: ParentalSettings = D
     moderatedOnly: false,
     requiresGuardianApproval: false,
     publicFields: ['name', 'avatar', 'circles', 'progress'],
-    memoryAllowed: ['style', 'topics', 'schedule', 'conversations'],
+    memoryAllowed: ['style', 'topics', 'schedule', 'conversations', 'suggestions'],
     // Adults never join children's or teens' circles; only vetted mentors (assigned server-side) do.
     ageMatchedCirclesOnly: true,
   };

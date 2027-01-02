@@ -20,8 +20,14 @@ import type { UsageStatus } from '@/api/types';
 
 const CONSENT: Record<string, TKey> = { not_required: 'acc.consent.none', pending: 'acc.consent.pending', granted: 'acc.consent.granted', revoked: 'acc.consent.revoked' };
 
+/** The same promise to the child and the guardian; the server enforces it. */
+const CHILD_SUGGESTIONS = {
+  ar: 'اقتراحات الأطفال: لا نحفظ ما يختاره الطفل منها ولا نعرضه لأحد. ما يقوله عنها يعمل حتى يغلق التطبيق فقط.',
+  en: 'Suggestions for children: what a child picks is never saved or shown to anyone. What they say about suggestions lasts only until the app is closed.',
+};
+
 export function ChildGuardianPanel() {
-  const { t } = useI18n();
+  const { t, l } = useI18n();
   const me = useConnection((s) => s.me);
   const [code, setCode] = useState<string | null>(null);
   if (!me) return null;
@@ -67,6 +73,7 @@ export function ChildGuardianPanel() {
             <dd>{p.dailyMinutes ? t('time.min', { n: p.dailyMinutes }) : t('guard.timeNone')}</dd>
           </dl>
         )}
+        {me.user.ageBand === 'child' && <p className="t-small muted" data-testid="nafs-child-note">{l(CHILD_SUGGESTIONS)}</p>}
         <p className="t-caption muted">
           <Icon name="shield" size={14} /> {t('guard.managedBy')}
         </p>
@@ -161,6 +168,7 @@ export function GuardianPanel() {
                 </Chip>
                 <Chip tone={c.guardian_consent === 'granted' ? 'emerald' : 'demo'}>{t(CONSENT[c.guardian_consent] ?? 'acc.consent.none')}</Chip>
               </div>
+              {band === 'child' && <p className="t-small muted">{l(CHILD_SUGGESTIONS)}</p>}
               <div className="pref-row">
                 <span>{t('guard.approve')}</span>
                 <Switch checked={settings.approveCircles} onChange={(v) => void save({ approveCircles: v })} label={t('guard.approve')} />

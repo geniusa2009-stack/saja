@@ -5,7 +5,7 @@ import { DEFAULT_PARENTAL, getSafetyPolicy, type ParentalSettings, type SafetyPo
 import { KEY, storage } from './storage';
 import { useExperience } from '@/features/experience/experienceStore';
 
-export type MemoryCategory = 'style' | 'topics' | 'schedule' | 'conversations';
+export type MemoryCategory = 'style' | 'topics' | 'schedule' | 'conversations' | 'suggestions';
 
 interface ProfileState {
   profile: Profile | null;
@@ -26,6 +26,7 @@ export function defaultMemory(policy: SafetyPolicy): Record<MemoryCategory, bool
     topics: allowed.has('topics'),
     schedule: allowed.has('schedule') && policy.ageBand === 'adult',
     conversations: false, // always opt-in
+    suggestions: false, // always opt-in, and never available to children
   };
 }
 
@@ -34,7 +35,7 @@ export const useProfile = create<ProfileState>()(
     (set, get) => ({
       profile: null,
       parental: DEFAULT_PARENTAL,
-      memory: { style: true, topics: true, schedule: false, conversations: false },
+      memory: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
       setProfile: (profile) => set({ profile, memory: defaultMemory(getSafetyPolicy(profile.ageBand)) }),
       updateProfile: (p) => {
         const cur = get().profile;

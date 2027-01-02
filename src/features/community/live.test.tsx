@@ -23,7 +23,7 @@ const child: Me = {
     age: { declared: 'child', approved: null, consent: 'pending' },
     communityAllowed: false,
     parental: { approveCircles: true, quickRepliesOnly: false, dailyMinutes: 45, approvedCircles: [] },
-    memory: { style: true, topics: true, schedule: false, conversations: false },
+    memory: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
   },
   profile: null,
 };

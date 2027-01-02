@@ -4,7 +4,7 @@
  * stores' persistence layer). Kids Mode allows only the minimum.
  */
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { MODALITIES } from '@/domain/adaptive';
 import { getSafetyPolicy } from '@/domain/safety';
@@ -16,6 +16,7 @@ import { useProfile, type MemoryCategory } from '@/store/profile';
 import { useLearner } from '@/store/learner';
 import { useDay } from '@/store/day';
 import { useTutor } from '@/store/tutor';
+import { useNafs } from '@/store/nafs';
 import type { TopicId } from '@/domain/types';
 import { useConnection } from '@/store/connection';
 import { api } from '@/api/client';
@@ -27,6 +28,7 @@ const CATS: { id: MemoryCategory; icon: IconName; title: TKey; body: TKey }[] = 
   { id: 'topics', icon: 'learn', title: 'mem.topics', body: 'mem.topicsBody' },
   { id: 'schedule', icon: 'clock', title: 'mem.schedule', body: 'mem.scheduleBody' },
   { id: 'conversations', icon: 'star', title: 'mem.conversations', body: 'mem.conversationsBody' },
+  { id: 'suggestions', icon: 'compass', title: 'mem.suggestions', body: 'mem.suggestionsBody' },
 ];
 
 const hh = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
@@ -42,6 +44,7 @@ export default function Memory() {
   const prefs = useDay((s) => s.prefs);
   const turns = useTutor((s) => s.turns);
   const [open, setOpen] = useState<MemoryCategory | null>(null);
+  const taught = useNafs((s) => s.events.length);
   const online = useConnection((s) => s.status === 'online' && !!s.me);
 
   const forget = (c: MemoryCategory) => {
@@ -51,6 +54,7 @@ export default function Memory() {
     if (c === 'topics') useLearner.getState().forgetTopics();
     if (c === 'schedule') useDay.getState().forgetSchedule();
     if (c === 'conversations') useTutor.getState().clear();
+    if (c === 'suggestions') useNafs.getState().forgetAll();
     toast(t('mem.forgotten'));
   };
 
@@ -96,6 +100,7 @@ export default function Memory() {
           </span>
         </>
       );
+    if (c === 'suggestions') return <span>{taught ? `${taught} · ` : ''}<Link to="/profile/suggestions">{t('mem.suggestionsSee')}</Link></span>;
     return <span>{turns.length ? `${turns.length} ·  ${t('tutor.title')}` : t('mem.nothing')}</span>;
   };
 

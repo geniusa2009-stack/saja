@@ -12,11 +12,12 @@ import { hasRole, useConnection, useRoles } from '@/store/connection';
 import { api, ApiError } from '@/api/client';
 import { Card, Reasoned, When } from './shared';
 import { useAct, useLoad } from './hooks';
+import { NafsDashboard } from './Nafs';
 import { ContentStatus, KnowledgeStudio, MissionStudio, TextsStudio } from './ContentStudio';
 import '@/features/missions/mission.css';
 import './staff.css';
 
-type Tab = 'moderation' | 'status' | 'knowledge' | 'missions' | 'texts' | 'inbox' | 'scholars' | 'users' | 'audit';
+type Tab = 'moderation' | 'status' | 'knowledge' | 'missions' | 'texts' | 'inbox' | 'scholars' | 'users' | 'audit' | 'nafs';
 
 export default function Staff() {
   const { t } = useI18n();
@@ -34,6 +35,7 @@ export default function Staff() {
   if (hasRole(roles, 'admin')) tabs.push({ value: 'scholars', label: t('staff.tab.scholars') });
   if (hasRole(roles, 'admin')) tabs.push({ value: 'users', label: t('staff.tab.users') });
   if (hasRole(roles, 'moderator', 'admin')) tabs.push({ value: 'audit', label: t('staff.tab.audit') });
+  if (hasRole(roles, 'admin')) tabs.push({ value: 'nafs', label: 'NAFS' });
   const [tab, setTab] = useState<Tab | null>(null);
   const current = tab && tabs.some((x) => x.value === tab) ? tab : tabs[0]?.value;
 
@@ -61,6 +63,7 @@ export default function Staff() {
         {current === 'scholars' && <Scholars />}
         {current === 'users' && <Users />}
         {current === 'audit' && <Audit />}
+        {current === 'nafs' && <NafsDashboard />}
       </div>
     </Page>
   );

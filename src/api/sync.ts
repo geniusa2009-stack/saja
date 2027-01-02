@@ -24,6 +24,8 @@ import { api, ApiError, onOffline, onRefusal } from './client';
 import { flushOutbox, clearOutbox } from './outbox';
 import { resetContentSession } from './content';
 import { resetHadithSession } from './hadith';
+import { syncNafs } from './nafsSync';
+import { useNafs } from '@/store/nafs';
 import type { UsageStatus } from './types';
 import type { Me, ServerProgress, SystemStatus } from './types';
 
@@ -186,6 +188,7 @@ async function afterSession(me: Me) {
   await syncProgress();
   await flushOutbox();
   void hydrateDay();
+  void syncNafs();
   openStream();
   void refreshUnread();
   startUsageHeartbeat();
@@ -351,6 +354,7 @@ export function resetLocal() {
   fromServer(() => useProfile.getState().reset());
   useProgress.getState().reset();
   useLearner.getState().reset();
+  useNafs.getState().reset();
   // Saved hadith and private reflections are personal to this device session.
   useHadith.getState().reset();
 }

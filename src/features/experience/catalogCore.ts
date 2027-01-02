@@ -35,7 +35,7 @@ const missions: ContentItem[] = MISSIONS.filter((m) => !m.adaptive).map((m): Con
   id: `mission:${m.id}`, category: categoryForTopic(m.topic), format: 'mission' as const,
   title: m.title, summary: m.summary, href: `/mission/${m.id}`, topics: [m.topic],
   ageBands: m.kidSafe ? EVERYONE : TEEN_ADULT, difficulty: m.difficulty,
-  modality: m.modality, status: 'demo' as const,
+  modality: m.modality, minutes: m.minutes, status: 'demo' as const,
   purpose: m.difficulty === 1 ? ['new-muslim', 'child'] : ['learn-more'],
 }));
 
