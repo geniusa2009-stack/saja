@@ -218,7 +218,7 @@ export function NpcDialogue({ quest, onClose, onAccept }: Props) {
               >
                 <p className="npc-dialogue__offer-text">
                   {l({ en: 'Your quest is underway! Keep going.', ar: 'مهمتك جارية! استمر.' })}
-                  {found > 0 && ` ${l({ en: `${found} of ${quest.clues.length} clues found so far.`, ar: `وجدت ${found} من ${quest.clues.length} علامات حتى الآن.` })}`}
+                  {found > 0 && ` ${l({ en: `${found} of ${quest.clues.length} clues found so far.`, ar: `وجدت ${found.toLocaleString('ar-EG')} من ${quest.clues.length.toLocaleString('ar-EG')} علامات حتى الآن.` })}`}
                 </p>
                 {offersHint && (hintShown
                   ? <p className="npc-dialogue__offer-text" role="status">{l(quest.hints[Math.min(found, quest.hints.length - 1)])}</p>

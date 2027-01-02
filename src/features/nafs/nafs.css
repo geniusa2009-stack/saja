@@ -17,7 +17,13 @@
 .nafs-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .nafs-page { max-width: 760px; }
 .nafs-page summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
-.nafs-pin { flex-wrap: wrap; gap: 8px; }
+.nafs-page .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nafs-page .pref-row > :first-child { min-width: 0; }
+.nafs-page .pref-row > :last-child { flex-shrink: 0; }
+.nafs-page .nafs-pin { flex-wrap: wrap; gap: 8px 16px; }
+.nafs-page summary::after { content: '▾'; margin-inline-start: 8px; color: var(--text-muted); transition: transform 0.15s; }
+.nafs-page details[open] > summary::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .nafs-page summary::after { transition: none; } }
 .nafs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .nafs-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .nafs-list li > div:first-child { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; }

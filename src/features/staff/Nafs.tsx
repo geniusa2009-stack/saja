@@ -20,6 +20,12 @@ interface Overview {
   externalAi: { personalisation: number; siraj: { state: string; providers: { provider: string; requests: number }[] } };
 }
 
+/** What each unmet criterion means, in words. */
+const CRITERIA: Record<string, { ar: string; en: string }> = {
+  E4: { ar: 'من كانت اقتراحاتهم مناسبة أصلًا خسروا أكثر من الحد المسموح', en: 'People whose suggestions already suited them lost more than the limit allows' },
+  E5: { ar: 'نسبة من ساءت اقتراحاتهم بوضوح تجاوزت ١٠٪', en: 'More than 10% of people ended clearly worse off' },
+};
+
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export function NafsDashboard() {
@@ -74,7 +80,8 @@ export function NafsDashboard() {
             <dt>{l({ ar: 'نفس بلا آراء', en: 'NAFS, no feedback' })}</dt><dd>{result.relevance.none}</dd>
             <dt>{l({ ar: 'نفس مع الآراء', en: 'NAFS, with feedback' })}</dt><dd>{result.relevance.learned[result.relevance.learned.length - 1]}</dd>
           </dl>
-          {passed < entries.length && <p>{l({ ar: 'لم تتحقق: ', en: 'Not met: ' })}{entries.filter(([, ok]) => !ok).map(([k]) => k).join(', ')}</p>}
+          {passed < entries.length && <p>{l({ ar: 'لم تتحقق: ', en: 'Not met: ' })}</p>}
+          {passed < entries.length && <ul data-testid="nafs-unmet">{entries.filter(([, ok]) => !ok).map(([k]) => <li key={k}>{k}{CRITERIA[k] && ` · ${l(CRITERIA[k])}`}</li>)}</ul>}
         </div>
       </Section>
     </div>

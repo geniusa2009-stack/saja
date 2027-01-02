@@ -5,6 +5,7 @@ on:
     branches:
       - integration/experience-hub-v1-living-village-v2
       - fix/e2e-guardian-safe-integration
+      - integration/local-recovery-living-world-v3
   workflow_dispatch:
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
         run: |
           npm run typecheck
           npm run lint
+          npm run eval:nafs:types
 
       - name: Run unit and safety regression tests with bounded workers
         run: npx vitest run --maxWorkers=2
@@ -69,6 +71,7 @@ jobs:
           sh e2e/serve.sh && node e2e/experience.mjs
           sh e2e/serve.sh && node e2e/exploration-guide.mjs
           sh e2e/serve.sh && node e2e/landscape-world.mjs
+          sh e2e/serve.sh && node e2e/nafs.mjs
 
       - name: Check working tree and scripts
         run: |
@@ -79,5 +82,6 @@ jobs:
           node --check e2e/experience.mjs
           node --check e2e/exploration-guide.mjs
           node --check e2e/landscape-world.mjs
+          node --check e2e/nafs.mjs
           sh -n e2e/staff.sh
           git diff --check

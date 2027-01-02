@@ -26,6 +26,8 @@ This page lists every kind of personal data SAJA stores on its server, why, and 
 | Prayer marks (self-reported) | My Day | Account deletion |
 | Daily usage seconds (children only) | Guardian time limit | 60 days |
 | Siraj conversation history | Only if "conversations" memory is on (always off for children) | Deleted when switched off |
+| Suggestion choices: which suggestion was opened, finished or rated, and its topic and format. Never worship, questions, free text or time spent | Ordering suggestions (NAFS) | Only if "suggestions" memory is on (off by default, never for children); at most 180 days for adults and 90 for teens; deleted when switched off |
+| Suggestion settings the person chose (pins, minutes, number shown) | Ordering suggestions | Account deletion; never stored for children |
 | Circle messages, reactions, reports, blocks | Community | Account deletion |
 | Private messages (adults only) | Community | Account deletion (either participant deletes → thread deleted) |
 | Scholar questions (with personal details redacted before storage) and answers | Ask a Scholar | Account deletion (asker). Answers stay attributed to the scholar profile. |

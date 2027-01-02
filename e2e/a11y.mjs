@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { BASE, SHOTS, check, launch } from './lib.mjs';
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
-const PAGES = ['/welcome', '/', '/mission/m-water-path', '/journey', '/learn', '/quran', '/explore', '/day', '/circles', '/circles/first-steps', '/messages', '/scholar', '/amanah', '/nour', '/profile', '/profile/memory', '/inbox', '/account', '/hadith', '/hadith/h-bukhari-1', '/hadith/discover', '/hadith/discover/scenario-new-neighbour', '/hadith/discover/match-mercy-words', '/hadith/discover/story-two-lamps', '/hadith/discover/sort-where-from', '/hadith/discover/reflection-mercy', '/hadith/discover/review-foundations'];
+const PAGES = ['/welcome', '/', '/mission/m-water-path', '/journey', '/learn', '/quran', '/explore', '/day', '/circles', '/circles/first-steps', '/messages', '/scholar', '/amanah', '/nour', '/profile', '/profile/memory', '/profile/suggestions', '/inbox', '/account', '/hadith', '/hadith/h-bukhari-1', '/hadith/discover', '/hadith/discover/scenario-new-neighbour', '/hadith/discover/match-mercy-words', '/hadith/discover/story-two-lamps', '/hadith/discover/sort-where-from', '/hadith/discover/reflection-mercy', '/hadith/discover/review-foundations'];
 const browser = await launch();
 const found = new Map(); // rule → { impact, help, where: Set }
 const all = [];
@@ -26,6 +26,15 @@ await Promise.all(['en', 'ar'].flatMap((locale) => [
     for (const path of PAGES) {
       await page.goto(`${BASE}${path}`);
       await page.waitForTimeout(1500);
+      // A slow machine can still be fading the page in. Judge the colours people read, not a half-drawn frame.
+      // If it never settles the scan runs anyway, so a page stuck half-transparent is still reported.
+      await page.waitForFunction(() => {
+        const now = [...document.querySelectorAll('.page, .page > *, .page > * > *')].map((el) => getComputedStyle(el).opacity).join();
+        const w = window;
+        w.__still = w.__last === now ? (w.__still ?? 0) + 1 : 0;
+        w.__last = now;
+        return w.__still >= 3;
+      }, null, { polling: 150, timeout: 10_000 }).catch(() => undefined);
       await page.addScriptTag({ path: AXE });
       const res = await page.evaluate(async () => {
         const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] });

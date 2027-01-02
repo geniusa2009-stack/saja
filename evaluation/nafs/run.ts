@@ -43,10 +43,14 @@ for (const f of files) {
 const ids = people(split).map((p) => p.id);
 if (all.length !== ids.length * PROTOCOL.noiseSeeds.length) throw new Error(`Incomplete: ${all.length} of ${ids.length * PROTOCOL.noiseSeeds.length} runs.`);
 
-/** One row a person: the average of their runs. People are the unit that is resampled. */
+/**
+ * One row a person: the average of their runs. People are the unit that is resampled.
+ * E7 counts only runs where six other suggestions exist, as the protocol says. The first join of the
+ * sealed results missed that condition; docs/nafs/RESULTS.md records the correction.
+ */
 const byPerson = ids.map((id): PersonResult => {
   const rs = all.filter((x) => x.r.id === id).map((x) => x.r);
-  return { ...rs[0], learned: rs[0].learned.map((_, i) => mean(rs.map((r) => r.learned[i]))), calibration: rs.flatMap((r) => r.calibration), events: Math.max(...rs.map((r) => r.events)), bytes: Math.max(...rs.map((r) => r.bytes)), corrected: { before: mean(rs.map((r) => r.corrected.before)), after: Math.max(...rs.map((r) => r.corrected.after)), possible: rs.some((r) => r.corrected.possible) } };
+  return { ...rs[0], learned: rs[0].learned.map((_, i) => mean(rs.map((r) => r.learned[i]))), calibration: rs.flatMap((r) => r.calibration), events: Math.max(...rs.map((r) => r.events)), bytes: Math.max(...rs.map((r) => r.bytes)), corrected: { before: mean(rs.map((r) => r.corrected.before)), after: Math.max(0, ...rs.filter((r) => r.corrected.possible).map((r) => r.corrected.after)), possible: rs.some((r) => r.corrected.possible) } };
 });
 const s = summarise(byPerson);
 const perSeed = PROTOCOL.noiseSeeds.map((noise) => { const x = summarise(all.filter((a) => a.noise === noise).map((a) => a.r)); return { noise, overExisting: x.overExisting, overNone: x.overNone }; });
@@ -99,7 +103,7 @@ const r3 = (x: unknown): unknown => (typeof x === 'number' ? Math.round(x * 1000
 const out = r3({
   protocol: PROTOCOL.version, split, seal: seal.sha256, settings, simulated: true,
   people: byPerson.length, runs: all.length, learners: learners.length,
-  relevance: s.relevance, ...e, byKind: k, regressions: s.worse, calibrationError: s.ece, correction: s.correction, perSeed,
+  relevance: s.relevance, ...e, byKind: k, regressions: s.worse, calibrationError: s.ece, correction: { ...s.correction, eligibleRuns: all.filter((x) => x.r.corrected.possible).length }, perSeed,
   tracing: { loss: { nafs: mean(lossNew), existing: mean(lossOld), constant: mean(lossConstant) }, upperVsExisting: upperVsOld, upperVsConstant, weakestFound: { nafs: mean(learners.map((l) => l.nafsRight)), existing: mean(learners.map((l) => l.oldRight)), chance: mean(learners.map((l) => l.chance)), lower: bound(right, 0.05) } },
   cost: { rank: rankOnly, learnAndRank, bytes, externalForPersonalisation },
   criteria, selfLearning: criteria.E1 && criteria.E2 && criteria.E3 && criteria.E11,

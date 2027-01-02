@@ -28,6 +28,14 @@ try {
       if (await toggle.getAttribute('aria-expanded') !== 'false') throw new Error('Landscape panel must start collapsed');
       if (await page.locator('.hud-card').isVisible()) throw new Error('The full journey card obscures the landscape world');
 
+      // The first frame is drawn before the camera reaches its resting place. Measure what people actually see.
+      await page.waitForFunction(() => {
+        const now = [...document.querySelectorAll('.w-marker')].map((el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; }).join(' ');
+        const w = window;
+        w.__still = w.__last === now ? (w.__still ?? 0) + 1 : 0;
+        w.__last = now;
+        return w.__still >= 4;
+      }, null, { polling: 150, timeout: 15_000 });
       const measure = await page.evaluate(() => {
         const rect = (el) => {
           const r = el.getBoundingClientRect();

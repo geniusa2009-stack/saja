@@ -36,6 +36,7 @@ export default function Suggestions() {
   const child = profile.ageBand === 'child';
   const { events, prefs, pin, setPref, forgetEvent } = useNafs();
   const guesses = useMemo(() => (prefs.paused ? [] : guessesOf(events, profile.level, prefs.pins)), [events, prefs, profile.level]);
+  const num = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 1 }).format(n);
   const date = (at: number) => new Intl.DateTimeFormat(intl, { dateStyle: 'medium' }).format(at);
   const days = LIMITS[profile.ageBand].days;
   const usage = governor.usage();
@@ -60,7 +61,7 @@ export default function Suggestions() {
               <p className="t-small muted">
                 {child
                   ? l({ ar: 'في وضع الأطفال لا نحفظ أي شيء من هذا. أزرار «المزيد» و«أقل» تعمل حتى تغلق التطبيق فقط.', en: 'In Kids Mode none of this is ever saved. “More” and “Less” work only until the app is closed.' })
-                  : l({ ar: `نتذكر ما فتحته وأكملته من الاقتراحات وما قلته عنها، لمدة ${days} يومًا على الأكثر. لا نسجل الصلاة ولا الأسئلة ولا الوقت.`, en: `Remembers which suggestions you open and finish and what you say about them, for ${days} days at most. Never prayer, questions or time spent.` })}
+                  : l({ ar: `نتذكر ما فتحته وأكملته من الاقتراحات وما قلته عنها، لمدة ${num(days)} يومًا على الأكثر. لا نسجل الصلاة ولا الأسئلة ولا الوقت.`, en: `Remembers which suggestions you open and finish and what you say about them, for ${days} days at most. Never prayer, questions or time spent.` })}
               </p>
             </div>
             <Switch checked={on && !child} disabled={child} label={l({ ar: 'تعلّم من اختياراتي', en: 'Learn from my choices' })} onChange={async (v) => { if (!(await setRemember(v))) toast(t('err.internal')); }} />
@@ -84,7 +85,7 @@ export default function Suggestions() {
                 <li key={g.facet}>
                   <div>
                     <strong>{g.direction === 'more' ? l({ ar: 'نقترح أكثر: ', en: 'Suggest more: ' }) : l({ ar: 'نقترح أقل: ', en: 'Suggest less: ' })}{l(facetName(g.facet))}</strong>
-                    <span className="t-small muted">{l(sureness(g.confidence - 0.15))} · {l({ ar: `من ${g.items} اختيارات، آخرها ${date(g.lastAt)}. ينتهي ${date(g.lastAt + days * DAY)} إن لم يتجدد.`, en: `from ${g.items} things you chose, last on ${date(g.lastAt)}. Expires ${date(g.lastAt + days * DAY)} unless renewed.` })}</span>
+                    <span className="t-small muted">{l(sureness(g.confidence - 0.15))} · {l({ ar: `من ${num(g.items)} اختيارات، آخرها ${date(g.lastAt)}. ينتهي ${date(g.lastAt + days * DAY)} إن لم يتجدد.`, en: `from ${g.items} things you chose, last on ${date(g.lastAt)}. Expires ${date(g.lastAt + days * DAY)} unless renewed.` })}</span>
                   </div>
                   <div className="nafs-note__answers">
                     <button type="button" onClick={() => pin(g.facet, g.direction === 'more' ? 1 : -1)}>{l({ ar: 'صحيح', en: 'That’s right' })}</button>
@@ -131,7 +132,7 @@ export default function Suggestions() {
 
         <section className="card stack" aria-labelledby="nafs-history">
           <div className="pref-row">
-            <h2 id="nafs-history" className="t-h3">{l({ ar: 'ما تعلّمنا منه', en: 'What this is based on' })} ({events.length})</h2>
+            <h2 id="nafs-history" className="t-h3">{l({ ar: 'ما تعلّمنا منه', en: 'What this is based on' })} ({num(events.length)})</h2>
             <Button size="sm" variant="ghost" icon="trash" disabled={!events.length} onClick={() => void forgetAll()}>{l({ ar: 'احذف الكل', en: 'Delete all' })}</Button>
           </div>
           {events.length > 0 && (
@@ -161,7 +162,7 @@ export default function Suggestions() {
               : l({ ar: 'الترتيب الآن: مسارك واهتماماتك المعلنة فقط.', en: 'The order right now: only your declared path and interests.' })}
           </p>
           <p className="t-small muted">{l({ ar: 'تُحسب الاقتراحات على جهازك، بلا ذكاء اصطناعي خارجي. لا تغيّر النصوص الدينية ولا مراجعتها ولا ما يُسمح به لعمرك.', en: 'Suggestions are worked out on your device, with no outside AI. They never change religious texts, their review, or what your age allows.' })}</p>
-          {usage.runs > 0 && <p className="t-small muted">{l({ ar: `الوقت المستغرق على هذا الجهاز: ${usage.p95.toFixed(1)} مللي ثانية.`, en: `Time it takes on this device: ${usage.p95.toFixed(1)} ms.` })}{usage.paused && l({ ar: ' متوقف قليلًا لأن الجهاز مشغول.', en: ' Resting for a moment because the device is busy.' })}</p>}
+          {usage.runs > 0 && <p className="t-small muted">{l({ ar: `الوقت المستغرق على هذا الجهاز: ${num(usage.p95)} مللي ثانية.`, en: `Time it takes on this device: ${usage.p95.toFixed(1)} ms.` })}{usage.paused && l({ ar: ' متوقف قليلًا لأن الجهاز مشغول.', en: ' Resting for a moment because the device is busy.' })}</p>}
         </section>
       </div>
     </Page>

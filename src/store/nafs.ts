@@ -74,7 +74,8 @@ export const useNafs = create<NafsState>()(
       storage,
       partialize: (s) => {
         const keep = remembers();
-        return { prefs: s.prefs, prefsUnsent: s.prefsUnsent, events: keep ? s.events : [], unsent: keep ? s.unsent : [], removed: keep ? s.removed : [] } as unknown as NafsState;
+        const child = band() === 'child';
+        return { prefs: child ? DEFAULT_PREFS : s.prefs, prefsUnsent: !child && s.prefsUnsent, events: keep ? s.events : [], unsent: keep ? s.unsent : [], removed: keep ? s.removed : [] } as unknown as NafsState;
       },
       merge: (saved, now) => {
         const s = { ...now, ...(saved as Partial<NafsState>) };
