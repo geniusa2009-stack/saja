@@ -10,6 +10,7 @@ import { decideIntro, markIntroPlayed, useIntro } from './intro';
 import { ErrorBoundary } from './ErrorBoundary';
 import { RestScreen } from '@/features/account/RestScreen';
 import { bootstrap, onReconnect, onServerEvent, watchProfile } from '@/api/sync';
+import { watchNafs } from '@/api/nafsSync';
 import { translate } from '@/i18n';
 import { toast } from '@/design-system';
 import { useConnection } from '@/store/connection';
@@ -27,6 +28,7 @@ import { Nav } from './Nav';
 // Route-level code splitting: the world, missions and each area load on demand.
 const WorldHome = lazyWithPreload(() => import('@/features/world/WorldHome'));
 const ExperienceHome = lazy(() => import('@/features/experience/ExperienceHome'));
+const Suggestions = lazy(() => import('@/features/nafs/Suggestions'));
 const ExperienceCatalog = lazy(() => import('@/features/experience/ExperienceCatalog'));
 const Onboarding = lazy(() => import('@/features/onboarding/Onboarding'));
 const MissionRunner = lazyWithPreload(() => import('@/features/missions/MissionRunner'));
@@ -128,6 +130,7 @@ export function App() {
   useEffect(() => {
     void bootstrap();
     const offProfile = watchProfile();
+    const offNafs = watchNafs();
     // Live notifications: a gentle toast and the inbox count — never a modal interruption.
     const offNote = onServerEvent('notification', (e) => {
       const n = (e as { notification: ServerNotification }).notification;
@@ -146,6 +149,7 @@ export function App() {
     return () => {
       offReconnect();
       offProfile();
+      offNafs();
       offNote();
       offPlace();
       offPrefs();
@@ -202,6 +206,7 @@ export function App() {
                 <Route path="explore" element={<Explore />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="profile/memory" element={<Memory />} />
+                <Route path="profile/suggestions" element={<Suggestions />} />
                 <Route path="amanah" element={<Amanah />} />
                 <Route path="nour" element={<Nour />} />
                 <Route path="inbox" element={<Inbox />} />

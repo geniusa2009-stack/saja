@@ -17,7 +17,7 @@ const me = (ageBand: 'child' | 'teen' | 'adult', isGuest = false): Me => ({
     age: { declared: ageBand, approved: null, consent: 'not_required' },
     communityAllowed: true,
     parental: { approveCircles: true, quickRepliesOnly: false, dailyMinutes: 45, approvedCircles: [] },
-    memory: { style: true, topics: true, schedule: false, conversations: false },
+    memory: { style: true, topics: true, schedule: false, conversations: false, suggestions: false },
   },
   profile: null,
 });

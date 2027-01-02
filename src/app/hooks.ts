@@ -9,6 +9,8 @@ import { useSettings } from '@/store/settings';
 import { useProgress } from '@/store/progress';
 import { useProfile } from '@/store/profile';
 import { useLearner } from '@/store/learner';
+import { useNafs } from '@/store/nafs';
+import { orderMissions } from '@/domain/nafs/missions';
 import type { L10n } from '@/domain/types';
 
 /** Re-renders every `ms` (default 30s) — for clocks and countdowns. */
@@ -58,11 +60,14 @@ export function useJourney() {
   const results = useProgress((s) => s.results);
   const profile = useProfile((s) => s.profile);
   const model = useLearner((s) => s.model);
+  const events = useNafs((s) => s.events);
+  const prefs = useNafs((s) => s.prefs);
   return useMemo(() => {
     const completed = Object.keys(results);
     const unlocked = unlockedLocations(LOCATIONS, { completed }, MISSIONS);
     const candidates = recommend({ model, missions: MISSIONS, completed, unlocked, ageBand: profile?.ageBand ?? 'adult', interests: profile?.interests ?? [] });
-    const recs = profile ? personalizeRecommendations(profile, model, candidates) : candidates;
+    // The same model of the person as every other screen: it orders these missions, it never adds or unlocks one.
+    const recs = orderMissions(profile ? personalizeRecommendations(profile, model, candidates) : candidates, events, prefs, profile?.level ?? 'beginner', Date.now());
     const openChapters = LOCATIONS.filter((l) => unlocked.has(l.id)).map((l) => l.chapter);
     return {
       completed,
@@ -74,7 +79,7 @@ export function useJourney() {
       lanterns: completed.length,
       total: MISSIONS.length,
     };
-  }, [results, profile, model]);
+  }, [results, profile, model, events, prefs]);
 }
 
 export function formatDuration(mins: number, t: (k: 'time.min' | 'time.hmin', v: Record<string, number>) => string) {

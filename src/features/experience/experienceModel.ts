@@ -16,6 +16,7 @@ export interface ContentItem {
   purpose?: readonly Purpose[];
   difficulty: 1 | 2 | 3;
   modality?: Modality;
+  minutes?: number;
   status: ContentStatus;
 }
 
@@ -71,17 +72,27 @@ export function recommendationScore(item: ContentItem, profile: Profile): number
   return score;
 }
 
-export function recommendations(items: readonly ContentItem[], profile: Profile, display: ExperienceDisplay, limit = 6): ContentItem[] {
-  const scored = items.filter((item) => allowedForAge(item, profile.ageBand))
+/** What may be suggested to this person at all: age first, then what they chose to see. */
+export function eligible(items: readonly ContentItem[], profile: Profile, display: ExperienceDisplay): ContentItem[] {
+  return items.filter((item) => allowedForAge(item, profile.ageBand))
     .filter((item) => display.showStories || item.format !== 'story')
     .filter((item) => display.showWorld || item.format !== 'world')
-    .filter((item) => display.showAdvanced || item.difficulty < 3)
+    .filter((item) => display.showAdvanced || item.difficulty < 3);
+}
+
+export function recommendations(items: readonly ContentItem[], profile: Profile, display: ExperienceDisplay, limit = 6): ContentItem[] {
+  return varied(eligible(items, profile, display)
     .map((item, i) => ({ item, score: recommendationScore(item, profile), i }))
-    .sort((a, b) => b.score - a.score || a.i - b.i);
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map(({ item }) => item), limit);
+}
+
+/** The best few, with no more than two of a kind and no repeated page. */
+export function varied(ordered: readonly ContentItem[], limit: number): ContentItem[] {
   const result: ContentItem[] = [];
   const byCategory = new Map<ContentCategory, number>();
   const usedHref = new Set<string>();
-  for (const { item } of scored) {
+  for (const item of ordered) {
     if (result.length >= limit) break;
     if ((byCategory.get(item.category) ?? 0) >= 2 || usedHref.has(item.href)) continue;
     result.push(item);

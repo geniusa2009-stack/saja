@@ -20,8 +20,9 @@ import { validateMissionDefinition, type MissionDefinition } from './definitions
 import { listTexts, applyTexts } from './texts.ts';
 import { nextSteps, reviewsFor, transition, type ReviewStatus } from '../content/review.ts';
 import { ReviewIn } from '../knowledge/routes.ts';
-import type { Modality, TopicId } from '../../../src/domain/types.ts';
+import type { Level, Modality, TopicId } from '../../../src/domain/types.ts';
 import { track } from '../analytics.ts';
+import { orderForPerson } from '../nafs.ts';
 import { notify } from '../notifications/service.ts';
 
 const MODALITY = z.enum(['hands-on', 'visual', 'story', 'guided']);
@@ -43,7 +44,7 @@ async function saveModel(q: Queryable, a: Access, m: LearnerModel) {
   const stored: Partial<LearnerModel> = { preferred: m.preferred, difficulty: m.difficulty };
   if (a.memory.style) Object.assign(stored, { modalities: m.modalities, pace: m.pace });
   else Object.assign(stored, { modalities: fresh.modalities });
-  if (a.memory.topics) Object.assign(stored, { topics: m.topics, concepts: m.concepts });
+  if (a.memory.topics) Object.assign(stored, { topics: m.topics, concepts: m.concepts, traces: m.traces });
   await q.query('insert into learner_models (user_id, model) values ($1, $2) on conflict (user_id) do update set model = $2, updated_at = now()', [a.userId, JSON.stringify(stored)]);
 }
 
@@ -52,16 +53,15 @@ export async function recommendationsFor(q: Queryable, a: Access) {
   const completed = await completedIds(q, a.userId);
   const model = await loadModel(q, a);
   const unlocked = unlockedLocations(LOCATIONS, { completed }, MISSIONS);
-  const p = await one<{ interests: TopicId[] }>(q, 'select interests from profiles where user_id = $1', [a.userId]);
-  return recommend({ model, missions: MISSIONS, completed, unlocked, ageBand: a.ageBand, interests: p?.interests ?? [] });
+  const p = await one<{ interests: TopicId[]; level: Level }>(q, 'select interests, level from profiles where user_id = $1', [a.userId]);
+  return orderForPerson(q, a, p?.level ?? 'beginner', recommend({ model, missions: MISSIONS, completed, unlocked, ageBand: a.ageBand, interests: p?.interests ?? [] }));
 }
 
 async function progressView(q: Queryable, a: Access) {
   const completed = await completedIds(q, a.userId);
   const model = await loadModel(q, a);
   const unlocked = unlockedLocations(LOCATIONS, { completed }, MISSIONS);
-  const p = await one<{ interests: TopicId[] }>(q, 'select interests from profiles where user_id = $1', [a.userId]);
-  const recs = recommend({ model, missions: MISSIONS, completed, unlocked, ageBand: a.ageBand, interests: p?.interests ?? [] });
+  const recs = await recommendationsFor(q, a);
   const results = await q.query(
     `select distinct on (mission_id) mission_id, completed_at, mistakes, hints, modality, helper_modality, duration_ms
        from mission_attempts where user_id = $1 and status = 'completed' order by mission_id, completed_at desc`,

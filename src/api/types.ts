@@ -4,7 +4,7 @@ import type { ParentalSettings } from '@/domain/safety';
 
 export type Role = 'learner' | 'guardian' | 'mentor' | 'scholar' | 'moderator' | 'admin';
 export type Consent = 'not_required' | 'pending' | 'granted' | 'revoked';
-export type MemoryPrefs = { style: boolean; topics: boolean; schedule: boolean; conversations: boolean };
+export type MemoryPrefs = { style: boolean; topics: boolean; schedule: boolean; conversations: boolean; suggestions: boolean };
 
 export type AiState = 'offline' | 'unverified' | 'available' | 'fallback' | 'unavailable';
 

@@ -292,7 +292,8 @@ export async function ask(s: Services, access: Access, rawText: string, ctx: Sir
     .join('\n');
   const reader = access.ageBand === 'child' ? 'a child aged 9–12; short sentences, simple words' : ctx.modality === 'story' ? 'an adult learner who likes examples' : 'an adult learner';
   const system = SYSTEM.replace('{limit}', access.ageBand === 'child' ? '90' : '160').replace('{reader}', reader).replace('{language}', locale === 'ar' ? 'Arabic' : 'English');
-  const user = `EVIDENCE:\n${evidenceBlock}\n\nLEARNER CONTEXT: ${ctx.lastMission ? `just finished "${ctx.lastMission.title}". ` : ''}${ctx.weakTopics?.length ? `finds ${ctx.weakTopics.join(', ')} tricky.` : ''}\n\nQUESTION: ${text}`;
+  // What someone finds hard or just did is personal and the answer does not need it: providers never get it.
+  const user = `EVIDENCE:\n${evidenceBlock}\n\nQUESTION: ${text}`;
 
   // Small output limit (≤160 words asked); the router picks a provider strong in the answer's language.
   const out = await s.ai.structured<LlmOut>({ system, user, schema: SCHEMA as unknown as Record<string, unknown>, maxTokens: 900, effort: 'medium', purpose: 'siraj-answer', routing: { language: locale } });

@@ -1,9 +1,15 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Page } from '@/app/Page';
 import { useI18n } from '@/i18n';
 import { useProfile } from '@/store/profile';
 import { HOME_CATALOG } from './catalogCore';
-import { CATEGORIES, recommendations, effectivePurpose } from './experienceModel';
+import { CATEGORIES, eligible, effectivePurpose, recommendationScore, varied } from './experienceModel';
+import type { Candidate } from '@/domain/nafs/types';
+import { useNafs } from '@/store/nafs';
+import { lightDevice, tell, useOrder } from '@/features/nafs/suggest';
+import { SuggestionNote } from '@/features/nafs/SuggestionNote';
+import { ResumeQuest } from '@/features/nafs/ResumeQuest';
 import { ContentTrustMark } from './ContentTrustMark';
 import { displayFor, useExperience } from './experienceStore';
 import './experience.css';
@@ -44,7 +50,17 @@ export default function ExperienceHome() {
   const display = displayFor(profile, stored);
   const { l, locale } = useI18n();
   const track = effectivePurpose(profile);
-  const picks = recommendations(HOME_CATALOG, profile, display, 6);
+  const { showStories, showWorld, showAdvanced } = display;
+  const pool = useMemo(() => {
+    const items = eligible(HOME_CATALOG, profile, { showStories, showWorld, showAdvanced });
+    return { items: new Map(items.map((i) => [i.id, i])), candidates: items.map((i): Candidate => ({ id: i.id, topics: i.topics, format: i.format, modality: i.modality, difficulty: i.difficulty, minutes: i.minutes, prior: recommendationScore(i, profile) })) };
+  }, [profile, showStories, showWorld, showAdvanced]);
+  const ordered = useOrder(pool.candidates);
+  const density = useNafs((s) => s.prefs.density);
+  const calm = density === 'calm' || (density === 'auto' && lightDevice());
+  const picks = varied(ordered.ranked.map((r) => pool.items.get(r.id)!), density === 'full' ? 9 : calm ? 3 : 6);
+  const learned = ordered.engine === 'learned';
+  const shown = picks.map((item) => ({ item, rank: ordered.ranked.find((r) => r.id === item.id)!, c: pool.candidates.find((c) => c.id === item.id)! }));
   const guide = PATH_GUIDANCE[track];
   const welcome = locale === 'ar' ? `أهلًا، ${profile.name}` : `Welcome, ${profile.name}`;
   return <Page wide eyebrow="SAJA · YOUR JOURNEY" title={welcome} sub={l({ ar: 'الصفحة دي مبنية على اختياراتك، مش على افتراضات عن معتقدك أو مستواك.', en: 'Built from your choices, not assumptions about your beliefs or knowledge.' })}>
@@ -62,6 +78,8 @@ export default function ExperienceHome() {
         <span className="exph-orbit" aria-hidden="true">✦</span>
       </section>
 
+      <ResumeQuest />
+
       <section className="exph-guidance" aria-labelledby="exph-guide-heading">
         <div>
           <span className="exph-eyebrow">{l({ ar: 'المسار اللي اخترته', en: 'YOUR CHOSEN PATH' })}</span>
@@ -71,14 +89,14 @@ export default function ExperienceHome() {
         <Link to={guide.link} className="exph-guide-link">{l({ ar: 'ابدأ من هنا', en: 'Start here' })}</Link>
       </section>
       <section aria-labelledby="exph-picks-heading">
-        <div className="exph-heading"><h2 id="exph-picks-heading">{l({ ar: 'مقترح ليك', en: 'Chosen for your interests' })}</h2><span>{l({ ar: 'ابدأ من أي مكان', en: 'Start anywhere' })}</span></div>
+        <div className="exph-heading"><h2 id="exph-picks-heading">{l({ ar: 'مقترح ليك', en: 'Chosen for your interests' })}</h2><Link to="/profile/suggestions">{l({ ar: 'كيف نختار لك؟', en: 'How we choose' })}</Link></div>
         <div className="exph-grid">
-          {picks.map((item) => <Link key={item.id} to={item.href} className="exph-card">
+          {shown.map(({ item, rank, c }) => <div key={item.id} className="exph-pick"><Link to={item.href} className="exph-card" onClick={() => tell('accepted', c, rank, shown.filter((x) => x.item.id !== item.id).map((x) => ({ c: x.c, z: x.rank.z })), learned)}>
             <small>{l(CATEGORIES.find((cat) => cat.id === item.category)!.label)} · {item.format === 'story' ? l({ ar: 'قصة خيالية', en: 'Fictional story' }) : item.format === 'mission' ? l({ ar: 'تجربة', en: 'Activity' }) : l({ ar: 'قراءة ومعرفة', en: 'Study & learning' })}</small>
             <strong>{l(item.title)}</strong>
             <span>{l(item.summary)}</span>
             <ContentTrustMark status={item.status} />
-          </Link>)}
+          </Link><SuggestionNote title={l(item.title)} candidate={c} rank={rank} learned={learned} /></div>)}
         </div>
       </section>
 

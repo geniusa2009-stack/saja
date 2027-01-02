@@ -17,6 +17,7 @@ import { useProgress } from '@/store/progress';
 import { useProfile } from '@/store/profile';
 import { Avatar } from '@/features/character/Character';
 import { NextSteps } from '@/features/personalization/NextSteps';
+import { ReviewIdeas } from '@/features/nafs/ReviewIdeas';
 import { PathRoadmap } from '@/features/personalization/PathRoadmap';
 import './journey.css';
 
@@ -34,6 +35,7 @@ export default function Journey() {
     <Page eyebrow={t('world.lanterns', { n: journey.lanterns, total: journey.total })} title={t('jr.title')} sub={t('jr.sub')}>
       <PathRoadmap />
       <NextSteps />
+      <ReviewIdeas />
       <div className="jr">
         {CHAPTERS.map((ch) => {
           const locs = LOCATIONS.filter((x) => x.chapter === ch.n);

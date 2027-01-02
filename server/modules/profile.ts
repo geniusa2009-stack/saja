@@ -10,6 +10,7 @@ import { requireAccess } from '../auth/middleware.ts';
 import { loadAccess, type MemoryPrefs } from '../auth/access.ts';
 import { meView } from '../auth/me.ts';
 import { track } from './analytics.ts';
+import { forgetSuggestions } from './nafs.ts';
 
 export const Character = z.object({
   skin: z.number().int().min(0).max(5),
@@ -82,14 +83,14 @@ profileRoutes.post('/age', async (c) => {
 
 /* ── What SAJA remembers ───────────────────────────────────────────── */
 
-const MemoryInput = z.object({ style: z.boolean(), topics: z.boolean(), schedule: z.boolean(), conversations: z.boolean() });
+const MemoryInput = z.object({ style: z.boolean(), topics: z.boolean(), schedule: z.boolean(), conversations: z.boolean(), suggestions: z.boolean().optional() });
 type Category = keyof MemoryPrefs;
 
 /** Deletes stored data for a memory category. Used when forgetting and when a category is turned off. */
 export async function forgetCategory(q: Queryable, userId: string, cat: Category) {
   if (cat === 'style') await q.query(`update learner_models set model = model - 'modalities' - 'pace', updated_at = now() where user_id = $1`, [userId]);
   if (cat === 'topics') {
-    await q.query(`update learner_models set model = model - 'topics' - 'concepts', updated_at = now() where user_id = $1`, [userId]);
+    await q.query(`update learner_models set model = model - 'topics' - 'concepts' - 'traces', updated_at = now() where user_id = $1`, [userId]);
     await q.query('delete from learning_signals where user_id = $1', [userId]);
   }
   if (cat === 'schedule') {
@@ -97,6 +98,7 @@ export async function forgetCategory(q: Queryable, userId: string, cat: Category
     await q.query('update daily_plans set note = null where user_id = $1', [userId]);
   }
   if (cat === 'conversations') await q.query('delete from tutor_messages where user_id = $1', [userId]);
+  if (cat === 'suggestions') await forgetSuggestions(q, userId);
 }
 
 profileRoutes.get('/memory', async (c) => {
@@ -104,6 +106,7 @@ profileRoutes.get('/memory', async (c) => {
   const a = requireAccess(c);
   const model = await one<{ model: Record<string, unknown> }>(s.db, 'select model from learner_models where user_id = $1', [a.userId]);
   const day = await one<{ prefs: unknown }>(s.db, 'select prefs from day_preferences where user_id = $1', [a.userId]);
+  const taught = await one<{ n: number }>(s.db, 'select count(*)::int as n from nafs_events where user_id = $1', [a.userId]);
   const convo = await one<{ n: number }>(s.db, 'select count(*)::int as n from tutor_messages where user_id = $1', [a.userId]);
   return c.json({
     settings: a.memory,
@@ -113,6 +116,7 @@ profileRoutes.get('/memory', async (c) => {
       topics: model?.model ? { topics: model.model.topics ?? null } : null,
       schedule: day?.prefs ?? null,
       conversations: { messages: convo?.n ?? 0 },
+      suggestions: { events: taught?.n ?? 0 },
     },
   });
 });
@@ -120,16 +124,18 @@ profileRoutes.get('/memory', async (c) => {
 profileRoutes.put('/memory', async (c) => {
   const s = c.get('services');
   const a = requireAccess(c);
-  const next = await body(c, MemoryInput);
+  const input = await body(c, MemoryInput);
+  // An older app that does not know this category leaves it as it is.
+  const next: MemoryPrefs = { ...input, suggestions: input.suggestions ?? a.memory.suggestions };
   const allowed = new Set(a.policy.memoryAllowed);
   for (const k of Object.keys(next) as Category[]) {
     if (next[k] && !allowed.has(k)) throw new AppError('forbidden', 'This memory category is not available for your age group.', { category: k });
   }
   await s.db.tx(async (q) => {
     await q.query(
-      `insert into memory_preferences (user_id, style, topics, schedule, conversations) values ($1,$2,$3,$4,$5)
-       on conflict (user_id) do update set style=$2, topics=$3, schedule=$4, conversations=$5, updated_at = now()`,
-      [a.userId, next.style, next.topics, next.schedule, next.conversations],
+      `insert into memory_preferences (user_id, style, topics, schedule, conversations, suggestions) values ($1,$2,$3,$4,$5,$6)
+       on conflict (user_id) do update set style=$2, topics=$3, schedule=$4, conversations=$5, suggestions=$6, updated_at = now()`,
+      [a.userId, next.style, next.topics, next.schedule, next.conversations, next.suggestions],
     );
     // Turning a category off removes what was stored for it — server behaviour matches the UI.
     for (const k of Object.keys(next) as Category[]) if (a.memory[k] && !next[k]) await forgetCategory(q, a.userId, k);
@@ -140,7 +146,7 @@ profileRoutes.put('/memory', async (c) => {
 profileRoutes.delete('/memory/:category', async (c) => {
   const s = c.get('services');
   const a = requireAccess(c);
-  const cat = z.enum(['style', 'topics', 'schedule', 'conversations']).parse(c.req.param('category'));
+  const cat = z.enum(['style', 'topics', 'schedule', 'conversations', 'suggestions']).parse(c.req.param('category'));
   await forgetCategory(s.db, a.userId, cat);
   return c.json({ ok: true });
 });

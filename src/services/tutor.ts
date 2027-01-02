@@ -30,6 +30,8 @@ export interface JourneyContext {
   nextPrayer?: { name: L10n; inMinutes: number };
   focusKnowledgeId?: string;
   completedCount: number;
+  /** What they like to see first after an answer. Stays on the device. */
+  likes?: 'example' | 'deep';
 }
 
 export type TutorRoute = { kind: 'mission'; id: string } | { kind: 'scholar'; draft: string } | { kind: 'day' } | { kind: 'evidence'; knowledgeId: string };
@@ -108,6 +110,9 @@ const TOPIC_NAMES: Record<TopicId, L10n> = {
 };
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+/** Same choices, the one they tend to like first. It never changes an answer, its sources or its review status. */
+export const preferFirst = (xs: TutorIntent[], first?: TutorIntent) => (first && xs.includes(first) ? [first, ...xs.filter((x) => x !== first)] : xs);
 
 export class OfflineGuide implements TutorService {
   readonly mode = 'offline' as const;
@@ -236,15 +241,14 @@ export class ConnectedGuide implements TutorService {
   async respond(req: TutorRequest): Promise<TutorReply> {
     const focus = req.ctx.focusKnowledgeId ?? req.ctx.lastMission?.knowledge[0];
     if (!req.text && (!req.intent || !SERVER_INTENTS.has(req.intent) || !focus)) return this.local.respond(req);
-    // Only journey context is sent — never the name, contact details or location.
+    // Only the question and the passage it is about are sent — never the name, contact details, location,
+    // or what this person finds hard.
     const a = await api.post<ServerAnswer>('/siraj/ask', {
       text: req.text,
       intent: req.text ? undefined : req.intent,
       ctx: {
         locale: req.ctx.locale,
         focusKnowledgeId: focus,
-        weakTopics: req.ctx.weakTopics.slice(0, 8),
-        lastMission: req.ctx.lastMission ? { id: req.ctx.lastMission.id, title: req.ctx.lastMission.title[req.ctx.locale].slice(0, 80) } : undefined,
       },
     });
     return {
@@ -255,7 +259,7 @@ export class ConnectedGuide implements TutorService {
       generatedBy: a.generatedBy,
       knowledgeId: a.knowledgeId,
       confidence: a.confidence,
-      followUps: a.followUps,
+      followUps: preferFirst(a.followUps, req.ctx.likes),
       route: a.route,
       demoContent: a.demoContent,
     };

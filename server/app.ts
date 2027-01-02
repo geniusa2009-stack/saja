@@ -22,6 +22,7 @@ import { uploadRoutes } from './modules/trust/uploads.ts';
 import { auditRoutes } from './modules/trust/audits.ts';
 import { timeLimitMiddleware, usageRoutes } from './modules/usage.ts';
 import { adminRoutes } from './modules/admin.ts';
+import { nafsAdminRoutes, nafsRoutes } from './modules/nafs.ts';
 import { knowledgeRoutes, dailyRoutes, searchRoutes } from './modules/knowledge/routes.ts';
 import { contentRoutes } from './modules/content/routes.ts';
 import { hadithRoutes } from './modules/content/hadith.ts';
@@ -74,7 +75,9 @@ export function createApp(services: Services) {
   app.route('/uploads', uploadRoutes);
   app.route('/audits', auditRoutes);
   app.route('/usage', usageRoutes);
+  app.route('/admin/nafs', nafsAdminRoutes);
   app.route('/admin', adminRoutes);
+  app.route('/nafs', nafsRoutes);
   app.route('/content', contentRoutes);
   app.route('/hadith', hadithRoutes);
 

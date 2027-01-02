@@ -1,0 +1,23 @@
+.exph-pick { display: flex; flex-direction: column; min-width: 0; }
+.exph-pick > .exph-card { flex: 1; }
+.nafs-note { margin-top: 4px; }
+.nafs-note__why { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nafs-note__why:hover { color: var(--text); }
+.nafs-note__body { padding: 4px 10px 10px; font-size: 0.875rem; }
+.nafs-note__body p { margin: 0 0 8px; }
+.nafs-note__answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.nafs-note__answers > button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--border, rgba(255, 255, 255, 0.24)); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.nafs-note__answers > button:hover { background: rgba(255, 255, 255, 0.08); }
+.nafs-note__answers > button[aria-pressed='true'] { background: #e9c77b; border-color: #e9c77b; color: #14211d; }
+.nafs-note__why:focus-visible, .nafs-note__answers > button:focus-visible { outline: 3px solid #e9c77b; outline-offset: 2px; }
+.nafs-resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border: 1px solid var(--border, rgba(255, 255, 255, 0.16)); border-radius: 16px; margin-block: 16px; }
+.nafs-resume h2 { font-size: 1.0625rem; margin: 0; }
+.nafs-resume p { margin: 4px 0 0; color: var(--text-muted); font-size: 0.9375rem; }
+.nafs-feedback { display: grid; gap: 12px; max-width: 760px; margin-inline: auto; }
+.nafs-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.nafs-page { max-width: 760px; }
+.nafs-page summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.nafs-pin { flex-wrap: wrap; gap: 8px; }
+.nafs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.nafs-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.nafs-list li > div:first-child { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; }

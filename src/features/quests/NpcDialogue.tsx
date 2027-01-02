@@ -17,6 +17,7 @@ import { NPCS } from '@/content/npcs';
 import { Character } from '@/features/character/Character';
 import { useProfile } from '@/store/profile';
 import { useQuests } from '@/store/quests';
+import { useSupport } from '@/features/nafs/suggest';
 import type { QuestDef, DialogueLine } from './types';
 import './npc-dialogue.css';
 
@@ -37,6 +38,11 @@ export function NpcDialogue({ quest, onClose, onAccept }: Props) {
   const questState = useQuests((s) => s.quests[quest.id]);
   const isActive = questState?.status === 'active';
   const isCompleted = questState?.status === 'completed';
+  // Guidance is offered to beginners and to people who rated missions as hard. Nobody has to take it.
+  const support = useSupport();
+  const offersHint = quest.hints.length > 0 && (support.help === 'more' || (support.help === 'usual' && profile?.level === 'beginner'));
+  const [hintShown, setHintShown] = useState(false);
+  const found = questState?.foundClues.length ?? 0;
 
   const [lineId, setLineId] = useState(quest.dialogueStart);
   const [revealed, setRevealed] = useState(0); // chars revealed so far
@@ -212,7 +218,11 @@ export function NpcDialogue({ quest, onClose, onAccept }: Props) {
               >
                 <p className="npc-dialogue__offer-text">
                   {l({ en: 'Your quest is underway! Keep going.', ar: 'مهمتك جارية! استمر.' })}
+                  {found > 0 && ` ${l({ en: `${found} of ${quest.clues.length} clues found so far.`, ar: `وجدت ${found} من ${quest.clues.length} علامات حتى الآن.` })}`}
                 </p>
+                {offersHint && (hintShown
+                  ? <p className="npc-dialogue__offer-text" role="status">{l(quest.hints[Math.min(found, quest.hints.length - 1)])}</p>
+                  : <Button variant="ghost" onClick={() => setHintShown(true)}>{l({ en: 'A hint, if you like', ar: 'تلميح، إن أحببت' })}</Button>)}
                 <Button iconEnd="forward" onClick={onClose}>
                   {t('a.continue')}
                 </Button>

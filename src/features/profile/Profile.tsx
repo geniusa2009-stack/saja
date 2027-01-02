@@ -85,6 +85,7 @@ export default function Profile() {
             {t('prof.editCharacter')}
           </Button>
           <Tile icon="eye" title={t('mem.title')} sub={online ? t('mem.subOnline') : t('mem.sub')} onClick={() => navigate('/profile/memory')} trailing={<Icon name="forward" size={18} className="flip-rtl muted" />} />
+          <Tile icon="compass" title={l({ ar: 'كيف تختار سَجَى لك', en: 'How SAJA chooses for you' })} sub={l({ ar: 'شاهد التخمينات وصحّحها أو احذفها', en: 'See the guesses, correct or delete them' })} onClick={() => navigate('/profile/suggestions')} trailing={<Icon name="forward" size={18} className="flip-rtl muted" />} />
           {online && (
             <Tile icon="key" title={t('acc.title')} sub={me && !me.user.isGuest ? me.user.email : t('acc.keepSub')} onClick={() => navigate('/account')} trailing={<Icon name="forward" size={18} className="flip-rtl muted" />} />
           )}
